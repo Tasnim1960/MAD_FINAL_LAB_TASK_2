@@ -1,16 +1,14 @@
 // services/api.ts
 import axios from "axios";
 
-// Web browser on the same machine: localhost works.
-// Physical phone with Expo Go: replace "localhost" with your computer's
-// local IP address, e.g. "http://192.168.1.5:3000".
-// Android emulator: use "http://10.0.2.2:3000".
-const BASE_URL = "http://localhost:3000";
+// Phone with Expo Go: use your computer's local IP address.
+// Web browser on the same machine: "http://localhost:3000" also works.
+const BASE_URL = "http://192.168.0.148:3000";
 
 export const api = axios.create({
-    baseURL: BASE_URL,
-    timeout: 8000, // fail after 8 seconds
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: BASE_URL,
+  timeout: 8000, // fail after 8 seconds
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
