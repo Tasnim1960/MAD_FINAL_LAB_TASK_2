@@ -1,7 +1,8 @@
 // components/add-student-form.tsx
 
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { takeScannedId } from "../services/scanned-id";
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
@@ -102,6 +103,12 @@ export default function AddStudentForm() {
   const updateField = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
+  useFocusEffect(
+    useCallback(() => {
+        const id = takeScannedId();
+        if (id) updateField("studentId", id);
+    }, []),
+);
 
   const markTouched = (field: keyof FormData) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -218,6 +225,9 @@ export default function AddStudentForm() {
           autoCapitalize="none"
           error={getFieldError("studentId")}
         />
+        <Pressable style={styles.scanButton} onPress={() => router.push("/scan-id")}>
+    <Text style={styles.scanButtonText}>Scan ID</Text>
+</Pressable>
 
         <FormField
           label="Department"
@@ -227,7 +237,7 @@ export default function AddStudentForm() {
           placeholder="e.g. Computer Science"
           error={getFieldError("department")}
         />
-        
+
         <LocationField value={location} onChange={setLocation} />
 
         <FormField
@@ -295,4 +305,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
   },
+  scanButton: { alignSelf: "flex-start", backgroundColor: "#F0F4F8", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, marginBottom: 16 },
+scanButtonText: { color: "#0D1F4E", fontWeight: "600", fontSize: 13 },
 });
