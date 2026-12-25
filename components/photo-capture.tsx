@@ -1,7 +1,15 @@
 // components/photo-capture.tsx
 import { CameraView, useCameraPermissions } from "expo-camera";
+import * as ImagePicker from "expo-image-picker";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { showAlert } from "../services/alert";
 
 interface PhotoCaptureProps {
@@ -24,14 +32,20 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
     if (result.granted) {
       setCameraOpen(true);
     } else {
-      showAlert("Camera permission needed", "Allow camera access in your device settings.");
+      showAlert(
+        "Camera permission needed",
+        "Allow camera access in your device settings.",
+      );
     }
   };
-    const takePhoto = async () => {
+  const takePhoto = async () => {
     if (!cameraRef.current || isTaking) return;
     setIsTaking(true);
     try {
-      const photo = await cameraRef.current.takePictureAsync({ quality: 0.2, base64: true });
+      const photo = await cameraRef.current.takePictureAsync({
+        quality: 0.2,
+        base64: true,
+      });
       if (photo?.base64) {
         onChange(`data:image/jpeg;base64,${photo.base64}`);
       }
@@ -42,23 +56,51 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
       setIsTaking(false);
     }
   };
-    if (cameraOpen) {
+  const pickFromLibrary = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.2,
+        base64: true,
+      });
+
+      if (!result.canceled && result.assets[0].base64) {
+        onChange(`data:image/jpeg;base64,${result.assets[0].base64}`);
+      }
+    } catch {
+      showAlert("Error", "Could not open the photo library.");
+    }
+  };
+  if (cameraOpen) {
     return (
       <View style={styles.container}>
         <Text style={styles.label}>Profile Photo</Text>
         <CameraView ref={cameraRef} style={styles.camera} facing="front" />
         <View style={styles.row}>
-          <Pressable style={[styles.button, styles.primary]} onPress={takePhoto} disabled={isTaking}>
-            {isTaking ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Capture</Text>}
+          <Pressable
+            style={[styles.button, styles.primary]}
+            onPress={takePhoto}
+            disabled={isTaking}
+          >
+            {isTaking ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.primaryText}>Capture</Text>
+            )}
           </Pressable>
-          <Pressable style={[styles.button, styles.secondary]} onPress={() => setCameraOpen(false)}>
+          <Pressable
+            style={[styles.button, styles.secondary]}
+            onPress={() => setCameraOpen(false)}
+          >
             <Text style={styles.secondaryText}>Cancel</Text>
           </Pressable>
         </View>
       </View>
     );
   }
-    return (
+  return (
     <View style={styles.container}>
       <Text style={styles.label}>Profile Photo</Text>
       <View style={styles.row}>
@@ -70,11 +112,25 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
           </View>
         )}
         <View style={styles.column}>
-          <Pressable style={[styles.button, styles.primary]} onPress={openCamera}>
-            <Text style={styles.primaryText}>{value ? "Retake Photo" : "Take Photo"}</Text>
+          <Pressable
+            style={[styles.button, styles.primary]}
+            onPress={openCamera}
+          >
+            <Text style={styles.primaryText}>
+              {value ? "Retake Photo" : "Take Photo"}
+            </Text>
+            <Pressable
+              style={[styles.button, styles.secondary]}
+              onPress={pickFromLibrary}
+            >
+              <Text style={styles.secondaryText}>Choose from Library</Text>
+            </Pressable>
           </Pressable>
           {value && (
-            <Pressable style={[styles.button, styles.secondary]} onPress={() => onChange(null)}>
+            <Pressable
+              style={[styles.button, styles.secondary]}
+              onPress={() => onChange(null)}
+            >
               <Text style={styles.secondaryText}>Remove</Text>
             </Pressable>
           )}
@@ -88,11 +144,25 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "600", color: "#0D1F4E", marginBottom: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   column: { gap: 8 },
-  camera: { height: 300, borderRadius: 12, overflow: "hidden", marginBottom: 12 },
+  camera: {
+    height: 300,
+    borderRadius: 12,
+    overflow: "hidden",
+    marginBottom: 12,
+  },
   preview: { width: 88, height: 88, borderRadius: 44 },
-  placeholder: { backgroundColor: "#E2E8F0", alignItems: "center", justifyContent: "center" },
+  placeholder: {
+    backgroundColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   placeholderText: { fontSize: 11, color: "#64748B" },
-  button: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, alignItems: "center" },
+  button: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: "center",
+  },
   primary: { backgroundColor: "#0D9488" },
   primaryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   secondary: { backgroundColor: "#F0F4F8" },
