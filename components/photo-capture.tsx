@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Linking,
   Pressable,
   StyleSheet,
   Text,
@@ -16,6 +17,7 @@ interface PhotoCaptureProps {
   value: string | null;
   onChange: (photo: string | null) => void;
 }
+
 export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
@@ -38,6 +40,7 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
       );
     }
   };
+
   const takePhoto = async () => {
     if (!cameraRef.current || isTaking) return;
     setIsTaking(true);
@@ -56,6 +59,7 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
       setIsTaking(false);
     }
   };
+
   const pickFromLibrary = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -73,6 +77,7 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
       showAlert("Error", "Could not open the photo library.");
     }
   };
+
   if (cameraOpen) {
     return (
       <View style={styles.container}>
@@ -100,6 +105,7 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
       </View>
     );
   }
+
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Profile Photo</Text>
@@ -119,13 +125,15 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
             <Text style={styles.primaryText}>
               {value ? "Retake Photo" : "Take Photo"}
             </Text>
-            <Pressable
-              style={[styles.button, styles.secondary]}
-              onPress={pickFromLibrary}
-            >
-              <Text style={styles.secondaryText}>Choose from Library</Text>
-            </Pressable>
           </Pressable>
+
+          <Pressable
+            style={[styles.button, styles.secondary]}
+            onPress={pickFromLibrary}
+          >
+            <Text style={styles.secondaryText}>Choose from Library</Text>
+          </Pressable>
+
           {value && (
             <Pressable
               style={[styles.button, styles.secondary]}
@@ -134,11 +142,21 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
               <Text style={styles.secondaryText}>Remove</Text>
             </Pressable>
           )}
+
+          {permission && !permission.granted && !permission.canAskAgain && (
+            <Pressable
+              style={[styles.button, styles.secondary]}
+              onPress={() => Linking.openSettings()}
+            >
+              <Text style={styles.secondaryText}>Open Settings</Text>
+            </Pressable>
+          )}
         </View>
       </View>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   container: { marginBottom: 20 },
   label: { fontSize: 13, fontWeight: "600", color: "#0D1F4E", marginBottom: 8 },
