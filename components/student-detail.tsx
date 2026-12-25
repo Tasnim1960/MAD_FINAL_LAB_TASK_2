@@ -2,6 +2,7 @@
 
 import {
   Alert,
+  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -75,6 +76,14 @@ export default function StudentDetail({ student }: StudentDetailProps) {
           </View>
         ))}
       </View>
+      {student.latitude !== undefined && student.longitude !== undefined && (
+    <Pressable
+        style={styles.mapButton}
+        onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${student.latitude},${student.longitude}`)}
+    >
+        <Text style={styles.mapText}>Open in Maps</Text>
+    </Pressable>
+)}
 
       {/* Week 5: remove this student from the directory */}
       <Pressable style={styles.removeButton} onPress={handleRemove}>
@@ -169,4 +178,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
   },
+  mapButton: { marginTop: 16, paddingVertical: 10, alignItems: "center", borderRadius: 8, backgroundColor: "#0D9488" },
+mapText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
 });

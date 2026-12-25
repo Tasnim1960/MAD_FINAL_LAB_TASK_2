@@ -4,12 +4,12 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { takeScannedId } from "../services/scanned-id";
 import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
 } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
@@ -17,7 +17,7 @@ import { showAlert } from "../services/alert";
 import { api } from "../services/api";
 import FormField from "./form-field";
 import PhotoCapture from "./photo-capture";
-import LocationField from "./location-field";
+import LocationField, { LocationValue } from "./location-field";
 
 // Shape of the form's own state — note skillsText is a single
 // string here; it gets split into an array only on submit.
@@ -96,8 +96,7 @@ export default function AddStudentForm() {
   // Boolean flag used purely to trigger the submit effect below
   const [submitTrigger, setSubmitTrigger] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
-  const [location, setLocation] = useState("");
-
+  const [location, setLocation] = useState<LocationValue | null>(null);
 
   // Generic field updater — one function handles all 5 fields
   const updateField = (field: keyof FormData, value: string) => {
@@ -105,10 +104,10 @@ export default function AddStudentForm() {
   };
   useFocusEffect(
     useCallback(() => {
-        const id = takeScannedId();
-        if (id) updateField("studentId", id);
+      const id = takeScannedId();
+      if (id) updateField("studentId", id);
     }, []),
-);
+  );
 
   const markTouched = (field: keyof FormData) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -166,7 +165,9 @@ export default function AddStudentForm() {
         department: formData.department.trim(),
         bio: formData.bio.trim(),
         avatarUrl: photo ?? undefined,
-        location: location || undefined,
+        location: location?.label,
+        latitude: location?.latitude,
+        longitude: location?.longitude,
         skills: formData.skillsText
           .split(",")
           .map((s) => s.trim())
@@ -225,9 +226,12 @@ export default function AddStudentForm() {
           autoCapitalize="none"
           error={getFieldError("studentId")}
         />
-        <Pressable style={styles.scanButton} onPress={() => router.push("/scan-id")}>
-    <Text style={styles.scanButtonText}>Scan ID</Text>
-</Pressable>
+        <Pressable
+          style={styles.scanButton}
+          onPress={() => router.push("/scan-id")}
+        >
+          <Text style={styles.scanButtonText}>Scan ID</Text>
+        </Pressable>
 
         <FormField
           label="Department"
@@ -238,8 +242,7 @@ export default function AddStudentForm() {
           error={getFieldError("department")}
         />
 
-        <LocationField value={location} onChange={setLocation} />
-
+       <LocationField value={location?.label ?? ""} onChange={setLocation} />
         <FormField
           label="Bio"
           value={formData.bio}
@@ -305,6 +308,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
   },
-  scanButton: { alignSelf: "flex-start", backgroundColor: "#F0F4F8", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, marginBottom: 16 },
-scanButtonText: { color: "#0D1F4E", fontWeight: "600", fontSize: 13 },
+  scanButton: {
+    alignSelf: "flex-start",
+    backgroundColor: "#F0F4F8",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginBottom: 16,
+  },
+  scanButtonText: { color: "#0D1F4E", fontWeight: "600", fontSize: 13 },
 });
