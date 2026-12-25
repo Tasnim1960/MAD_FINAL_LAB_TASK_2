@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    KeyboardAvoidingView,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -15,6 +16,7 @@ import { showAlert } from "../services/alert";
 import { api } from "../services/api";
 import FormField from "./form-field";
 import PhotoCapture from "./photo-capture";
+import LocationField from "./location-field";
 
 // Shape of the form's own state — note skillsText is a single
 // string here; it gets split into an array only on submit.
@@ -93,6 +95,8 @@ export default function AddStudentForm() {
   // Boolean flag used purely to trigger the submit effect below
   const [submitTrigger, setSubmitTrigger] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [location, setLocation] = useState("");
+
 
   // Generic field updater — one function handles all 5 fields
   const updateField = (field: keyof FormData, value: string) => {
@@ -155,6 +159,7 @@ export default function AddStudentForm() {
         department: formData.department.trim(),
         bio: formData.bio.trim(),
         avatarUrl: photo ?? undefined,
+        location: location || undefined,
         skills: formData.skillsText
           .split(",")
           .map((s) => s.trim())
@@ -183,72 +188,80 @@ export default function AddStudentForm() {
   }, [submitTrigger]);
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.heading}>Join the Directory</Text>
-      <Text style={styles.subheading}>
-        Fill in your details below to add yourself to StudentDirectory.
-      </Text>
-      <PhotoCapture value={photo} onChange={setPhoto} />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      keyboardVerticalOffset={100}
+    >
+      <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
+        <Text style={styles.heading}>Join the Directory</Text>
+        <Text style={styles.subheading}>
+          Fill in your details below to add yourself to StudentDirectory.
+        </Text>
+        <PhotoCapture value={photo} onChange={setPhoto} />
 
-      <FormField
-        label="Full Name"
-        value={formData.name}
-        onChangeText={(text) => updateField("name", text)}
-        onBlur={() => markTouched("name")}
-        placeholder="e.g. Ashraful Haque"
-        error={getFieldError("name")}
-      />
+        <FormField
+          label="Full Name"
+          value={formData.name}
+          onChangeText={(text) => updateField("name", text)}
+          onBlur={() => markTouched("name")}
+          placeholder="e.g. Ashraful Haque"
+          error={getFieldError("name")}
+        />
 
-      <FormField
-        label="Student ID"
-        value={formData.studentId}
-        onChangeText={(text) => updateField("studentId", text)}
-        onBlur={() => markTouched("studentId")}
-        placeholder="e.g. 22-12345-1"
-        autoCapitalize="none"
-        error={getFieldError("studentId")}
-      />
+        <FormField
+          label="Student ID"
+          value={formData.studentId}
+          onChangeText={(text) => updateField("studentId", text)}
+          onBlur={() => markTouched("studentId")}
+          placeholder="e.g. 22-12345-1"
+          autoCapitalize="none"
+          error={getFieldError("studentId")}
+        />
 
-      <FormField
-        label="Department"
-        value={formData.department}
-        onChangeText={(text) => updateField("department", text)}
-        onBlur={() => markTouched("department")}
-        placeholder="e.g. Computer Science"
-        error={getFieldError("department")}
-      />
+        <FormField
+          label="Department"
+          value={formData.department}
+          onChangeText={(text) => updateField("department", text)}
+          onBlur={() => markTouched("department")}
+          placeholder="e.g. Computer Science"
+          error={getFieldError("department")}
+        />
+        
+        <LocationField value={location} onChange={setLocation} />
 
-      <FormField
-        label="Bio"
-        value={formData.bio}
-        onChangeText={(text) => updateField("bio", text)}
-        onBlur={() => markTouched("bio")}
-        placeholder="A short sentence about yourself..."
-        multiline
-        error={getFieldError("bio")}
-      />
+        <FormField
+          label="Bio"
+          value={formData.bio}
+          onChangeText={(text) => updateField("bio", text)}
+          onBlur={() => markTouched("bio")}
+          placeholder="A short sentence about yourself..."
+          multiline
+          error={getFieldError("bio")}
+        />
 
-      <FormField
-        label="Skills (comma-separated)"
-        value={formData.skillsText}
-        onChangeText={(text) => updateField("skillsText", text)}
-        onBlur={() => markTouched("skillsText")}
-        placeholder="e.g. React Native, TypeScript, Figma"
-        autoCapitalize="none"
-      />
+        <FormField
+          label="Skills (comma-separated)"
+          value={formData.skillsText}
+          onChangeText={(text) => updateField("skillsText", text)}
+          onBlur={() => markTouched("skillsText")}
+          placeholder="e.g. React Native, TypeScript, Figma"
+          autoCapitalize="none"
+        />
 
-      <Pressable
-        style={[styles.button, !isFormValid && styles.buttonDisabled]}
-        onPress={handleSubmitPress}
-        disabled={!isFormValid || isSubmitting}
-      >
-        {isSubmitting ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.buttonText}>Join Directory</Text>
-        )}
-      </Pressable>
-    </ScrollView>
+        <Pressable
+          style={[styles.button, !isFormValid && styles.buttonDisabled]}
+          onPress={handleSubmitPress}
+          disabled={!isFormValid || isSubmitting}
+        >
+          {isSubmitting ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>Join Directory</Text>
+          )}
+        </Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
